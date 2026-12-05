@@ -4,8 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    tags:
-      - 'v*'
+    tags: ['v*']
 
 permissions:
   contents: write
@@ -16,29 +15,35 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Validate source bundle when available
+      - name: Extract and validate source bundle
         run: |
-          if [ -f ytlegacy-ios-source.tar.gz ]; then
-            mkdir -p source
-            tar -xzf ytlegacy-ios-source.tar.gz -C source
-            ./source/scripts/check-legacy-config.sh
-          else
-            echo "::warning::ytlegacy-ios-source.tar.gz is not committed; static source check skipped."
-          fi
+          mkdir -p source
+          tar -xJf ytlegacy-ios-source.tar.xz -C source
+          ./source/scripts/check-legacy-config.sh
+          python3 - <<'PY'
+          import plistlib
+          with open('source/YouTubeClassic/Info.plist', 'rb') as f:
+              info = plistlib.load(f)
+          assert info['MinimumOSVersion'] == '3.0'
+          assert info['UIRequiredDeviceCapabilities'] == ['armv7']
+          text = open('source/YouTubeClassic.xcodeproj/project.pbxproj').read()
+          assert text.count('ARCHS = armv7;') >= 2
+          assert text.count('VALID_ARCHS = armv7;') >= 2
+          assert 'armv6' not in text
+          print('iOS 3.0 / ARMv7-only configuration verified')
+          PY
 
   build-ipa:
     name: Build unsigned iOS 3 / armv7 IPA
     if: ${{ vars.ENABLE_LEGACY_MAC_BUILD == 'true' }}
     needs: source-check
-    # Requires an online self-hosted Intel Mac with Xcode 4.2 / 4.2.1 and iOS SDK 5.0.
     runs-on: [self-hosted, macOS, X64, xcode-4.2]
     steps:
       - uses: actions/checkout@v4
-      - name: Require and extract source bundle
+      - name: Extract source bundle
         run: |
-          test -f ytlegacy-ios-source.tar.gz || { echo "Source archive missing; add it to the repository root."; exit 1; }
           mkdir -p source
-          tar -xzf ytlegacy-ios-source.tar.gz -C source
+          tar -xJf ytlegacy-ios-source.tar.xz -C source
       - name: Build unsigned IPA
         working-directory: source
         run: ./build-unsigned-ipa.sh
