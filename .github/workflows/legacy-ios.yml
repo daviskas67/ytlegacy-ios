@@ -16,11 +16,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Extract and validate source bundle
+      - name: Validate source bundle when available
         run: |
-          mkdir -p source
-          tar -xzf ytlegacy-ios-source.tar.gz -C source
-          ./source/scripts/check-legacy-config.sh
+          if [ -f ytlegacy-ios-source.tar.gz ]; then
+            mkdir -p source
+            tar -xzf ytlegacy-ios-source.tar.gz -C source
+            ./source/scripts/check-legacy-config.sh
+          else
+            echo "::warning::ytlegacy-ios-source.tar.gz is not committed; static source check skipped."
+          fi
 
   build-ipa:
     name: Build unsigned iOS 3 / armv7 IPA
@@ -30,8 +34,9 @@ jobs:
     runs-on: [self-hosted, macOS, X64, xcode-4.2]
     steps:
       - uses: actions/checkout@v4
-      - name: Extract source bundle
+      - name: Require and extract source bundle
         run: |
+          test -f ytlegacy-ios-source.tar.gz || { echo "Source archive missing; add it to the repository root."; exit 1; }
           mkdir -p source
           tar -xzf ytlegacy-ios-source.tar.gz -C source
       - name: Build unsigned IPA
