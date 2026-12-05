@@ -4,7 +4,7 @@ Objective-C YouTube-style client targeting **iOS 3.0 / ARMv7** with manual refer
 
 ## Source
 
-The complete Xcode project and build scripts are included in ytlegacy-ios-source.tar.gz.
+The complete source project is available in the attached ChatGPT file ytlegacy-ios-source.tar.gz. It has not yet been committed into this repository.
 
 ## Target
 
