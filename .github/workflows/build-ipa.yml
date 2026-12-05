@@ -55,6 +55,16 @@ jobs:
           cd source
           ./scripts/check-legacy-config.sh
 
+      - name: Patch CoreGraphics helper compatibility for iOS 3 SDK
+        shell: bash
+        run: |
+          FILE="source/YouTubeClassic/YTVideoDetailViewController.m"
+          perl -0pi -e 's/CGRectGetMaxY\(_thumbnailView\.frame\)/(_thumbnailView.frame.origin.y + _thumbnailView.frame.size.height)/g; s/CGRectGetMaxY\(_titleLabel\.frame\)/(_titleLabel.frame.origin.y + _titleLabel.frame.size.height)/g; s/CGRectGetMaxY\(_metadataLabel\.frame\)/(_metadataLabel.frame.origin.y + _metadataLabel.frame.size.height)/g; s/CGRectGetMaxY\(_playButton\.frame\)/(_playButton.frame.origin.y + _playButton.frame.size.height)/g; s/CGRectGetMaxY\(_favoriteButton\.frame\)/(_favoriteButton.frame.origin.y + _favoriteButton.frame.size.height)/g; s/CGRectGetMaxY\(_descriptionLabel\.frame\)/(_descriptionLabel.frame.origin.y + _descriptionLabel.frame.size.height)/g' "$FILE"
+          if grep -q 'CGRectGetMaxY' "$FILE"; then
+            echo "Unpatched CGRectGetMaxY invocation remains" >&2
+            exit 1
+          fi
+
       - name: Build and validate unsigned IPA
         run: |
           cd source
