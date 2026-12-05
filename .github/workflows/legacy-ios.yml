@@ -15,24 +15,26 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Extract source bundle
+      - name: Extract and validate source bundle when present
         run: |
-          mkdir -p source
-          tar -xzf ytlegacy-ios-source.tar.gz -C source
-      - name: Verify legacy project configuration
-        run: ./source/scripts/check-legacy-config.sh
+          if [ -f ytlegacy-ios-source.tar.gz ]; then
+            mkdir -p source
+            tar -xzf ytlegacy-ios-source.tar.gz -C source
+            ./source/scripts/check-legacy-config.sh
+          else
+            echo "::warning::ytlegacy-ios-source.tar.gz is not in the repository yet; upload the source bundle to enable project checks and IPA packaging."
+          fi
 
   build-ipa:
     name: Build unsigned armv7 IPA (legacy Xcode)
     if: ${{ vars.ENABLE_LEGACY_MAC_BUILD == 'true' }}
     needs: source-check
-    # Requires an online self-hosted Intel Mac with Xcode 4.2 / 4.2.1.
-    # The runner must also support the current GitHub Actions runner agent.
     runs-on: [self-hosted, macOS, X64, xcode-4.2]
     steps:
       - uses: actions/checkout@v4
-      - name: Extract source bundle
+      - name: Require and extract source bundle
         run: |
+          test -f ytlegacy-ios-source.tar.gz || { echo "Source archive missing; upload ytlegacy-ios-source.tar.gz to the repository root."; exit 1; }
           mkdir -p source
           tar -xzf ytlegacy-ios-source.tar.gz -C source
       - name: Build unsigned IPA
