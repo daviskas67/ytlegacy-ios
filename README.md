@@ -1,28 +1,30 @@
 # ytlegacy-ios
 
-Objective-C YouTube-style client targeting **iOS 3.0 / ARMv7** with manual reference counting and old UIKit/Foundation APIs. It uses yt2009's default GData V2 Atom XML responses.
+Classic Objective-C YouTube-style client for **iOS 3.0 / ARMv7 only**. Manual reference counting is used; ARC is disabled. The network layer uses NSURLConnection and the feed parser consumes yt2009's default GData V2 Atom XML responses.
 
-## Source
-
-The complete source project is available in the attached ChatGPT file ytlegacy-ios-source.tar.gz. It has not yet been committed into this repository.
-
-## Target
+## Target configuration
 
 - Minimum OS: iOS 3.0
-- Architecture: armv7 only
-- Memory management: MRC (ARC disabled)
+- CPU architecture: armv7 only; no armv6, armv7s, or arm64
+- UIRequiredDeviceCapabilities: armv7
 - Bundle ID: com.daviskas.youtube.ios
+- Memory management: MRC
 
-Features in the current source: popular feed, Atom XML parsing, search, video details, thumbnails, favorites, and history. GData device authorization, pagination, subscriptions, comments, playlists, and live testing against the server are not implemented. Playback opens the returned stream URL with the system.
+The app currently provides a popular feed, GData V2 Atom parsing, search, video details, thumbnail loading, favorites, and history. GData device authorization is not implemented, so servers requiring that flow may reject requests. Stream playback is handed to the system.
 
-**Compatibility note:** Apple's archived iOS code-signing note says targets at iOS 4.2 or lower should include ARMv6 as well as ARMv7. This project intentionally builds ARMv7 only, as requested, so ARMv6-only devices (for example iPhone 2G/3G) are not supported.
+## Build
 
-## Build toolchain
+The project is configured for **Xcode 4.2 / 4.2.1 with the iOS 5.0 SDK**, deployment target 3.0, and armv7 only. On a compatible Intel Mac:
 
-The build script expects **Xcode 4.2 / 4.2.1 with the iOS 5.0 SDK** and sets IPHONEOS_DEPLOYMENT_TARGET=3.0. Current GitHub-hosted macOS images provide modern Xcode versions rather than Xcode 4.2. The IPA job is therefore opt-in and requires a self-hosted Intel Mac with Xcode 4.2 / 4.2.1, labelled self-hosted, macOS, X64, xcode-4.2.
+```sh
+./scripts/check-legacy-config.sh
+./build-unsigned-ipa.sh
+```
 
-An old Intel Mac capable of running Xcode 4.2 may be too old for the current GitHub Actions runner agent. This compatibility is not verified. Set repository Actions variable ENABLE_LEGACY_MAC_BUILD=true to enable the job. Manual runs upload an unsigned IPA artifact; a pushed v* tag also creates a Release and attaches the IPA. Until a compatible runner is registered and a build succeeds, there is no IPA or Release asset.
+The build script verifies Xcode, builds an unsigned device app, checks that the executable contains armv7 and not armv6, then packages Payload/YouTube.app into YouTube-Classic-unsigned.ipa.
 
-## Status
+The full source is in ytlegacy-ios-source.tar.xz. GitHub Actions runs static configuration checks on Ubuntu. The actual IPA job is opt-in and requires a self-hosted Intel Mac runner labelled self-hosted, macOS, X64, xcode-4.2, with the old toolchain installed. Compatibility of the current Actions runner agent with such an old macOS host is not verified. Set the repository Actions variable ENABLE_LEGACY_MAC_BUILD=true to enable that job.
 
-This is a new classic UIKit implementation, not a byte-for-byte reconstruction of Google's encrypted app. The source passes static plist/project checks but has **not yet been compiled or run on iOS 3 hardware**.
+## Limitations
+
+This is a new classic UIKit implementation, not a byte-for-byte reconstruction of Google's encrypted app. It has not yet been compiled or run on iOS 3 hardware. GData device authorization, pagination, subscriptions, comments, playlists, and live testing against the configured yt2009 instance remain outstanding.
