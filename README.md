@@ -10,27 +10,16 @@ Classic Objective-C YouTube-style client for **iOS 3.0 / ARMv7 only**. Manual re
 - Bundle ID: com.daviskas.youtube.ios
 - Memory management: MRC
 
-The app currently provides a popular feed, GData V2 Atom parsing, search, video details, thumbnail loading, favorites, and history. GData device authorization is not implemented, so servers requiring that flow may reject requests. Stream playback is handed to the system.
-
-## Source
-
-The complete Xcode project and build scripts are committed in ytlegacy-ios-source.tar.xz at the repository root.
-
 ## Build
 
-The project is configured for **Xcode 4.2 / 4.2.1 with the iOS 5.0 SDK**, deployment target 3.0, and armv7 only. On a compatible Intel Mac:
+The project is built with the same method as Tap-iOS3: Theos + the iPhoneOS 3.1.3 SDK on a modern GitHub Actions macOS runner. The workflow pins Xcode 16.4, Theos, and the SDK source, then creates an **unsigned ARMv7-only IPA**.
 
-```sh
-tar -xJf ytlegacy-ios-source.tar.xz
-cd ytlegacy-ios-source
-./scripts/check-legacy-config.sh
-./build-unsigned-ipa.sh
-```
+A successful build is available under the Actions workflow artifacts as `YouTubeClassic-iOS3-ARMv7-unsigned`. The current verified IPA targets iOS 3.0, contains one thin ARMv7 Mach-O slice, and does not contain ARMv6.
 
-The build script verifies Xcode, builds an unsigned device app, checks that the executable contains armv7 and not armv6, then packages Payload/YouTube.app into YouTube-Classic-unsigned.ipa.
+The workflow applies one source compatibility replacement for the older CoreGraphics SDK before compilation. To reproduce the build, use the repository workflow at .github/workflows/build-ipa.yml.
 
-GitHub Actions has passed the source/configuration check for this archive. The actual IPA job is opt-in and requires a self-hosted Intel Mac runner labelled self-hosted, macOS, X64, xcode-4.2, with the old toolchain installed. Compatibility of the current Actions runner agent with such an old macOS host is not verified. Set the repository Actions variable ENABLE_LEGACY_MAC_BUILD=true to enable that job. No IPA has been built yet.
+## Current functionality and limits
 
-## Limitations
+The app currently provides a popular feed, GData V2 Atom parsing, search, video details, thumbnail loading, favorites, and history. GData device authorization is not implemented, so servers requiring that flow may reject requests. Stream playback is handed to the system.
 
-This is a new classic UIKit implementation, not a byte-for-byte reconstruction of Google's encrypted app. GData device authorization, pagination, subscriptions, comments, playlists, and live testing against the configured yt2009 instance remain outstanding. The code has not been run on iOS 3 hardware.
+This is a new classic UIKit implementation, not a byte-for-byte reconstruction of Google's encrypted app. It has not yet been run on physical iOS 3 hardware. Pagination, subscriptions, comments, playlists, and live testing against the configured yt2009 instance remain outstanding.
