@@ -2,9 +2,9 @@
 
 An Objective-C YouTube-style client targeting **iOS 3.0 / ARMv7**. The project uses manual reference counting and older UIKit/Foundation APIs. It speaks the default **yt2009 GData V2 Atom XML** endpoints (not JSON).
 
-## Source
+## Source bundle
 
-The complete Xcode project and build scripts are in [`ytlegacy-ios-source.tar.gz`](ytlegacy-ios-source.tar.gz). Extract it to inspect the project. Its internal `README.md` documents the API routes, current feature scope, and local build command.
+The source bundle is attached in the accompanying ChatGPT response as `ytlegacy-ios-source.tar.gz`. The binary archive has not yet been committed to this repository. To enable the Actions build, upload that archive to the repository root with the exact name `ytlegacy-ios-source.tar.gz`.
 
 ## Build target
 
@@ -17,9 +17,9 @@ The app currently includes a popular feed, GData V2 Atom parser, search, video d
 
 ## GitHub Actions
 
-The workflow always runs a source/configuration check on a hosted Ubuntu runner. An actual IPA build is **opt-in**: set the repository Actions variable `ENABLE_LEGACY_MAC_BUILD` to `true` and register a compatible self-hosted Intel Mac runner with labels `self-hosted`, `macOS`, `X64`, and `xcode-4.2`.
+The workflow runs a source/configuration check on a hosted Ubuntu runner. If the source archive is present, it extracts the project and checks its iOS 3 / armv7 settings. An actual IPA build is **opt-in**: set the repository Actions variable `ENABLE_LEGACY_MAC_BUILD` to `true` and register a compatible self-hosted Mac runner with labels `self-hosted`, `macOS`, `X64`, and `xcode-4.2`.
 
-The build script requires Xcode 4.2 or 4.2.1 to preserve the iOS 3.0 deployment target and 32-bit ARMv7 output. Current GitHub-hosted macOS images do not provide this legacy toolchain. A self-hosted runner must contain that Xcode version and must also be able to run the current GitHub Actions runner agent; a stock Snow Leopard/Lion machine may not satisfy the latter requirement. This runner setup is **not verified**. Until it is configured and an Actions build succeeds, no IPA or Release asset exists.
+The build script requires Xcode 4.2 or 4.2.1 to preserve the iOS 3.0 deployment target and 32-bit ARMv7 output. Current GitHub-hosted macOS images do not provide this legacy toolchain. A self-hosted runner must contain that Xcode version and must also be able to run the current GitHub Actions runner agent; this runner setup is **not verified**. Until it is configured and an Actions build succeeds, no IPA or Release asset exists.
 
 When enabled, manual workflow runs upload an unsigned IPA as an Actions artifact. Pushing a `v*` tag also creates a GitHub Release and attaches the unsigned IPA. The IPA is not signed for installation on a stock device.
 
